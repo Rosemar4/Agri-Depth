@@ -1,0 +1,11 @@
+# Install the appropriate CPU/CUDA PyTorch build for your device.
+torch
+transformers
+pillow
+opencv-python-headless
+numpy
+scipy
+pandas
+matplotlib
+requests
+gradio

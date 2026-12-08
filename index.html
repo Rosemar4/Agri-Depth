@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browser-based monocular relative depth estimation for agricultural scenes.">
+  <title>AgriDepth | Agricultural perception</title>
+  <style>
+    :root{color-scheme:light;--ink:#192b23;--muted:#597064;--line:#dce6de;--green:#216344;--pale:#edf5ee;--paper:#fbfcf9}
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} main{max-width:1100px;margin:auto;padding:30px 22px 48px} header{padding:12px 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px} .kicker{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;font-weight:700;color:var(--green)} h1{font-size:clamp(36px,6vw,60px);line-height:1.05;letter-spacing:-2px;margin:10px 0} h2{font-size:19px;margin:0 0 12px} p{margin:8px 0} .intro{color:var(--muted);max-width:680px;font-size:16px} .controls,.panel,.results{border:1px solid var(--line);border-radius:14px;background:white;padding:18px} .controls{display:grid;grid-template-columns:2fr 1.2fr 1fr;gap:16px;align-items:end} label{display:block;font-weight:650;font-size:13px;margin-bottom:6px} input,select,button{font:inherit} input[type=file],select{width:100%;min-height:43px;border:1px solid var(--line);border-radius:8px;background:white;padding:8px;color:var(--ink)} input::file-selector-button{border:0;background:var(--pale);color:var(--green);padding:5px 10px;border-radius:5px;margin-right:8px;font-weight:650} button{border:0;border-radius:8px;background:var(--green);color:white;font-weight:650;padding:11px 17px;cursor:pointer} button:disabled{opacity:.45;cursor:not-allowed} button.secondary{background:var(--pale);color:var(--green)} button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #91bf9c;outline-offset:2px} .actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center} .status{font-size:13px;color:var(--muted);flex:1;min-width:180px;overflow-wrap:anywhere} .status.error{color:#a12424} .gallery{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0} .panel{min-width:0} .panel h2{display:flex;align-items:center;justify-content:space-between;gap:10px} .tag{font-size:11px;color:var(--muted);font-weight:500} .frame{min-height:290px;display:flex;align-items:center;justify-content:center;background:#f1f5f0;border-radius:8px;overflow:hidden;position:relative;padding:8px} .frame img,.frame canvas{max-width:100%;max-height:480px;object-fit:contain;display:block;height:auto;width:auto} [hidden]{display:none!important} .placeholder{text-align:center;color:var(--muted);padding:16px;font-size:14px} .legend{margin-top:12px} .scale{height:14px;background:#e4e9e4;border-radius:4px;background-size:100% 100%} .scale-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px} .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px} .metric{padding:13px;background:var(--pale);border-radius:8px;min-width:0} .metric span{display:block;color:var(--muted);font-size:12px} .metric strong{display:block;font-size:21px;line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere} .note{font-size:12px;color:var(--muted);margin-top:12px} .research{margin-top:18px;padding:18px 0;border-top:1px solid var(--line)} .research-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0} .research-grid div{border-left:3px solid var(--green);padding-left:12px} .research-grid strong{font-size:22px;display:block} .research-grid span{color:var(--muted);font-size:12px} a{color:var(--green)} footer{font-size:12px;color:var(--muted);margin-top:20px} @media(max-width:750px){main{padding:20px 14px}.controls,.gallery{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.frame{min-height:190px}.research-grid{grid-template-columns:1fr}.actions{align-items:stretch}.status{flex-basis:100%}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">Computer vision / Agricultural robotics</div>
+    <h1>AgriDepth</h1>
+    <p class="intro">Explore the relative spatial structure of agricultural scenes from a single RGB photograph. Powered by Depth Anything V2 Small, running directly in your browser.</p>
+  </header>
+  <section class="controls" aria-label="Prediction controls">
+    <div><label for="file">1. Upload a photograph</label><input id="file" type="file" accept="image/*"></div>
+    <div><label for="mode">2. Input resolution</label><select id="mode"><option value="optimized">Optimized (max. 480 px)</option><option value="original">Original resolution</option></select></div>
+    <div><label for="palette">3. Colour map</label><select id="palette"><option value="Inferno">Inferno</option><option value="Jet">Jet</option><option value="Turbo">Turbo</option><option value="Grayscale">Grayscale</option></select></div>
+    <div class="actions"><button id="run" disabled>Generate depth map</button><button class="secondary" id="download" disabled>Download PNG</button><span class="status" id="status" role="status" aria-live="polite">Upload an image to begin. First use downloads the model.</span></div>
+  </section>
+  <section class="gallery" aria-label="Image comparison">
+    <article class="panel"><h2>Original image <span class="tag" id="sourceTag"></span></h2><div class="frame"><p class="placeholder" id="sourcePlaceholder">Your uploaded photograph will appear here.</p><img id="source" alt="Uploaded photograph" hidden></div></article>
+    <article class="panel"><h2>Relative depth <span class="tag" id="depthTag"></span></h2><div class="frame"><p class="placeholder" id="depthPlaceholder">Generate a depth map to see the prediction.</p><canvas id="depthCanvas" aria-label="Predicted relative inverse depth map" hidden></canvas></div><div class="legend"><div class="scale" id="scale"></div><div class="scale-labels"><span>Farther (relative)</span><span>Nearer (relative)</span></div></div></article>
+  </section>
+  <section class="results"><h2>Browser inference performance</h2><div class="metrics"><div class="metric"><span>Original image</span><strong id="mOriginal">&mdash;</strong></div><div class="metric"><span>Pipeline input</span><strong id="mInput">&mdash;</strong></div><div class="metric"><span>Pipeline latency</span><strong id="mLatency">&mdash;</strong></div><div class="metric"><span>Estimated throughput</span><strong id="mFPS">&mdash;</strong></div></div><p class="note">Single-image pipeline timing includes model preprocessing, inference and post-processing; excludes model loading, external resizing, and colour rendering. Estimated FPS is the reciprocal of latency, not measured live-camera FPS. The first inference may include warm-up overhead.</p></section>
+  <section class="research"><div class="kicker">Project evaluation / Kaggle Tesla T4</div><h2>Resolution optimization experiment</h2><div class="research-grid"><div><strong>24.88 FPS</strong><span>Mean estimated optimized throughput</span></div><div><strong>2.27&times;</strong><span>Mean pipeline speedup</span></div><div><strong>0.9913</strong><span>Mean Spearman rank correlation</span></div></div><p class="note">Five agricultural images; ten timed runs per image and resolution, after warm-up. These measurements were obtained with the Python/PyTorch model on a Tesla T4, not this quantized browser implementation. Correlation measures agreement with the original-resolution prediction, not accuracy against physical ground truth.</p><p><strong>Limitations:</strong> Predictions are relative inverse depth, not distances in metres. This demo has not been validated for autonomous navigation, obstacle avoidance or safety-critical decisions.</p></section>
+  <footer>Developed by Rosemary Ojoawo &middot; Browser inference: Transformers.js, ONNX/WASM, q8. Model: <a href="https://huggingface.co/onnx-community/depth-anything-v2-small" target="_blank" rel="noopener noreferrer">Depth Anything V2 Small (ONNX)</a> &middot; <a href="https://arxiv.org/abs/2406.09414" target="_blank" rel="noopener noreferrer">Original paper</a>. Images are processed locally in your browser; internet access is required to load model and runtime files.</footer>
+</main>
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const file = $('file'), mode = $('mode'), palette = $('palette');
+  const run = $('run'), download = $('download'), source = $('source');
+  const canvas = $('depthCanvas'), ctx = canvas.getContext('2d');
+  const MODEL = 'onnx-community/depth-anything-v2-small';
+  const MAX_ORIGINAL_PIXELS = 12000000;
+  const LUT = {"Inferno": "AAAEAQAFAQEGAQEIAgEKAgIMAgIOAwIQBAMSBAMUBQQXBgQZBwUbCAUdCQYfCgciCwckDAgmDQgpDgkrEAktEQowEgoyFAs0FQs3Fgs5GAw8GQw+GwxBHAxDHgxFHwxIIQxKIwxMJAxPJgxRKAtTKQtVKwtXLQtZLwpbMQpcMgpeNApfNglhOAliOQljOwlkPQllPglmQApnQgpoRApoRQppRwtqSQtqSgxrTAxrTQ1sTw1sUQ5sUg5tVA9tVQ9tVxBuWRBuWhFuXBJuXRJuXxNuYRNuYhRuZBVuZRVuZxZuaRZuahdubBhubRhubxlucRluchpudBpudRtudxxteBxteh1tfB1tfR5tfx5sgB9sgiBshCBrhSFrhyFriCJqiiJqjCNpjSNpjyRpkCVokiVokyZnlSZnlydmmCdmmihlmylknSlknypjoCpjoitioyxhpSxgpi1gqC5fqS5eqy9erTBdrjBcsDFbsTJaszJatDNZtjRYtzVXuTVWujZVvDdUvThTvzlSwDpRwTpQwztPxDxOxj1Nxz5MyD9LykBKy0FJzEJIzkNHz0RG0EVF0kZE00dD1EhC1UpB10s/2Ew+2U092k4821A73VE63lI431M34FU24VY14lc041kz5Fox5Vww5l0v514u6GAt6WEr6mMq62Qp62Yo7Gcm7Wkl7mok72wj724h8G8g8XEf8XMd8nQc83Yb83gZ9HkY9XsX9X0V9n4U9oAT94IS94QQ+IUP+IcO+IkM+YsL+YwK+Y4J+pAI+pIH+pQH+5YG+5cG+5kG+5sG+50H/J8H/KEI/KMJ/KUK/KYM/KgN/KoP/KwR/K4S/LAU/LIW/LQY+7Ya+7gd+7of+7wh+74j+sAm+sIo+sQq+sYt+ccv+cky+cs1+M03+M8699E999NA9tVD9tdG9dlJ9dtM9N1P9N9T9OFW8+Na8+Vd8uZh8uhl8upp8ext8e1x8e918fF58vJ98vSC8/WG8/aK9PiO9fmS9vqW+Pua+fyd+v2h/P+k", "Jet": "AACAAACEAACIAACMAACQAACUAACYAACcAACgAACkAACoAACsAACwAAC0AAC4AAC8AADAAADEAADIAADMAADQAADUAADYAADcAADgAADkAADoAADsAADwAAD0AAD4AAD8AAD/AAT/AAj/AAz/ABD/ABT/ABj/ABz/ACD/ACT/ACj/ACz/ADD/ADT/ADj/ADz/AED/AET/AEj/AEz/AFD/AFT/AFj/AFz/AGD/AGT/AGj/AGz/AHD/AHT/AHj/AHz/AID/AIT/AIj/AIz/AJD/AJT/AJj/AJz/AKD/AKT/AKj/AKz/ALD/ALT/ALj/ALz/AMD/AMT/AMj/AMz/AND/ANT/ANj/ANz/AOD/AOT/AOj/AOz/APD/APT/APj/APz/Av/+Bv/6Cv/2Dv/yEv/uFv/qGv/mHv/iIv/eJv/aKv/WLv/SMv/ONv/KOv/GPv/CQv++Rv+6Sv+2Tv+yUv+uVv+qWv+mXv+iYv+eZv+aav+Wbv+Scv+Odv+Kev+Gfv+Cgv9+hv96iv92jv9ykv9ulv9qmv9mnv9iov9epv9aqv9Wrv9Ssv9Otv9Kuv9Gvv9Cwv8+xv86yv82zv8y0v8u1v8q2v8m3v8i4v8e5v8a6v8W7v8S8v8O9v8K+v8G/v8B//wA//gA//QA//AA/+wA/+gA/+QA/+AA/9wA/9gA/9QA/9AA/8wA/8gA/8QA/8AA/7wA/7gA/7QA/7AA/6wA/6gA/6QA/6AA/5wA/5gA/5QA/5AA/4wA/4gA/4QA/4AA/3wA/3gA/3QA/3AA/2wA/2gA/2QA/2AA/1wA/1gA/1QA/1AA/0wA/0gA/0QA/0AA/zwA/zgA/zQA/zAA/ywA/ygA/yQA/yAA/xwA/xgA/xQA/xAA/wwA/wgA/wQA/wAA/AAA+AAA9AAA8AAA7AAA6AAA5AAA4AAA3AAA2AAA1AAA0AAAzAAAyAAAxAAAwAAAvAAAuAAAtAAAsAAArAAAqAAApAAAoAAAnAAAmAAAlAAAkAAAjAAAiAAAhAAAgAAA", "Turbo": "MBI7MhVDMxhKNBtRNR5YNiFfNyRmOCdtOSpzOi15Oy+APDKGPTWLPjiRPzuXPz6cQECiQUOnQUasQkmxQku1Q066RFG/RFTDRFbHRVnLRVzPRV7TRmHWRmTaRmbdRmngRmvjR27mR3HpR3PrR3buR3jwR3vyRn30RoD2RoL4RoX6Rof7RYr8RYz9RI/+Q5H+QpT/QZb/QJn/Ppv+PZ7+O6D9OqP8OKX7N6j6Nav4M633Ma/1L7L0LrTyLLfwKrnuKLzrJ77pJcDnI8PkIsXiIMffH8ndHsvaHM3YG9DVGtLSGtTQGdXNGNfKGNnIGNvFGN3CGN7AGOC9GeK7GeO5GuS2HOa0HeeyH+mvIOqsIuuqJeynJ+6kKu+hLPCeL/GbMvKYNfOUOPSRPPWOP/aKQ/eHRviESviATvl9Uvp6Vfp2WftzXfxvYfxsZf1paf1mbf5icf5fdf5cef5Zff9WgP9ThP9RiP9Oi/9Lj/9Jkv9Hlv5Emf5CnP5An/0/of09pPw8p/w6qfs5rPs4r/o3sfk2tPg2t/c1ufY1vPU0vvQ0wfM0w/E0xvA0yO80y+00zew00Oo00uk11Oc11+U12eQ22+I23eA339834d0349s45dk459c56dU569M57NE67s8678068cs68sk69Mc69cU69sM698E6+L45+bw5+ro5+7g4+7Y3/LM2/LE2/a41/aw0/qkz/qcy/qQx/qEw/p4v/pst/pks/pYr/pMq/pAp/Y0n/Yom/Icl/IQj+4Ei+34h+nsf+Xge+XUd+HIc928a9mwZ9WkY9GYX82MV8mAU8V0T8FsS71gR7VUQ7FMP61AO6k4N6EsM50kM5UcL5EUK4kMK4UEJ3z8I3T0I3DsH2jkH2DcG1jUG1DMF0jEF0C8Fzi0EzCsEyioEyCgDxSYDwyUDwSMCviECvCACuR4Ctx0CtBsBshoBrxgBrBcBqRYBpxQBpBMBoRIBnhABmw8BmA4BlQ0BkgsBjgoBiwkCiAgChQcCgQYCfgUCegQD"};
+  const palettes = Object.fromEntries(Object.entries(LUT).map(([name, encoded]) => [name, Uint8Array.from(atob(encoded), c => c.charCodeAt(0))]));
+  const gray = new Uint8Array(768);
+  for (let i=0;i<256;i++) gray.set([i,i,i],i*3);
+  palettes.Grayscale = gray;
+  let modelPromise = null, rawImageClass = null, previewURL = null, cachedDepth = null, busy = false, ready = false;
+  let imageGeneration = 0;
+  function message(text, error=false) { $('status').textContent=text; $('status').classList.toggle('error',error); }
+  function size(w,h) {return `${w} \u00d7 ${h}`;}
+  function clearResult() {
+    cachedDepth=null; canvas.hidden=true; canvas.width=1; canvas.height=1; $('depthPlaceholder').hidden=false; $('depthTag').textContent='';
+    for (const id of ['mInput','mLatency','mFPS']) $(id).textContent='\u2014';
+    download.disabled=true;
+  }
+  function updateControls() {file.disabled=busy; mode.disabled=busy; run.disabled=busy||!ready; download.disabled=busy||!cachedDepth;}
+  function updateLegend() {
+    const lut=palettes[palette.value];
+    const stops=Array.from({length:17},(_,i)=>{const k=Math.round(i*255/16)*3;return `rgb(${lut[k]},${lut[k+1]},${lut[k+2]}) ${i*100/16}%`;});
+    $('scale').style.background=`linear-gradient(to right,${stops.join(',')})`;
+  }
+  function renderDepth() {
+    if(!cachedDepth)return;
+    const {data,width,height}=cachedDepth;
+    canvas.width=width; canvas.height=height;
+    const out=ctx.createImageData(width,height), lut=palettes[palette.value];
+    for(let i=0;i<data.length;i++){const j=data[i]*3,k=i*4;out.data[k]=lut[j];out.data[k+1]=lut[j+1];out.data[k+2]=lut[j+2];out.data[k+3]=255;}
+    ctx.putImageData(out,0,0); $('depthPlaceholder').hidden=true; canvas.hidden=false;
+    $('depthTag').textContent=size(width,height); updateControls();
+  }
+  async function getModel() {
+    if(!modelPromise){
+      modelPromise=(async()=>{
+        message('Loading Transformers.js and model weights (about 27 MB, plus runtime files)...');
+        const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+        env.allowLocalModels=false;
+        if(env.backends.onnx.wasm) env.backends.onnx.wasm.numThreads=1;
+        rawImageClass=RawImage;
+        return await pipeline('depth-estimation',MODEL,{device:'wasm',dtype:'q8',progress_callback:event=>{
+          if(event.status==='progress' && Number.isFinite(event.progress)) message(`Downloading ${event.file || 'model files'}: ${Math.round(event.progress)}%`);
+          else if(event.status==='ready') message('Model loaded. Preparing inference...');
+        }});
+      })().catch(error=>{modelPromise=null; throw error;});
+    }
+    return modelPromise;
+  }
+  file.addEventListener('change',async()=>{
+    const generation=++imageGeneration;
+    ready=false; clearResult(); source.hidden=true; $('sourcePlaceholder').hidden=false; $('sourceTag').textContent=''; $('mOriginal').textContent='\u2014'; updateControls();
+    if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null;}
+    const selected=file.files?.[0];
+    if(!selected){source.removeAttribute('src');message('Upload an image to begin.');return;}
+    try{
+      previewURL=URL.createObjectURL(selected); source.src=previewURL; await source.decode();
+      if(generation!==imageGeneration)return;
+      if(!source.naturalWidth||!source.naturalHeight)throw new Error('Image could not be decoded.');
+      ready=true; source.hidden=false; $('sourcePlaceholder').hidden=true;
+      $('sourceTag').textContent=size(source.naturalWidth,source.naturalHeight); $('mOriginal').textContent=$('sourceTag').textContent;
+      message('Image ready. Choose a resolution and generate depth.');
+    }catch(error){if(generation===imageGeneration)message(`Cannot open this image: ${error.message}`,true);}
+    finally{if(generation===imageGeneration)updateControls();}
+  });
+  mode.addEventListener('change',()=>{clearResult();if(ready)message('Resolution changed. Generate a new depth prediction.');});
+  palette.addEventListener('change',()=>{updateLegend();if(cachedDepth){renderDepth();if(!busy)message('Colour map updated using the cached prediction. No new inference.');}});
+  run.addEventListener('click',async()=>{
+    if(!ready||busy)return;
+    const originalW=source.naturalWidth,originalH=source.naturalHeight;
+    if(mode.value==='original' && originalW*originalH>MAX_ORIGINAL_PIXELS){message('Original images above 12 megapixels may exhaust browser memory. Please use Optimized mode.',true);return;}
+    busy=true; clearResult(); updateControls();
+    try{
+      const estimator=await getModel();
+      const ratio=mode.value==='optimized'?Math.min(1,480/Math.max(originalW,originalH)):1;
+      const w=Math.max(1,Math.round(originalW*ratio)),h=Math.max(1,Math.round(originalH*ratio));
+      const inputCanvas=document.createElement('canvas');inputCanvas.width=w;inputCanvas.height=h;
+      const inputCtx=inputCanvas.getContext('2d');inputCtx.fillStyle='#ffffff';inputCtx.fillRect(0,0,w,h);inputCtx.imageSmoothingQuality='high';inputCtx.drawImage(source,0,0,w,h);
+      const input=rawImageClass.fromCanvas(inputCanvas).rgb();
+      message('Estimating depth on your device...');
+      // Let the status update paint before CPU-intensive inference starts.
+      await new Promise(resolve=>setTimeout(resolve,30));
+      const start=performance.now(); const output=await estimator(input); const elapsed=performance.now()-start;
+      if(!output?.depth)throw new Error('No depth image returned by the model.');
+      const depth=output.depth.grayscale();
+      if(depth.data.length!==depth.width*depth.height)throw new Error('Unexpected depth image dimensions.');
+      cachedDepth={data:new Uint8Array(depth.data),width:depth.width,height:depth.height};
+      $('mInput').textContent=size(w,h); $('mLatency').textContent=`${elapsed.toFixed(2)} ms`; $('mFPS').textContent=`${(1000/Math.max(elapsed,0.001)).toFixed(2)} FPS`;
+      renderDepth();message('Prediction complete. Change the colour map without running inference again.');
+    }catch(error){clearResult();message(`Inference failed: ${error.message || error}. Try Optimized mode or reload the page.`,true);console.error(error);}
+    finally{busy=false;updateControls();}
+  });
+  download.addEventListener('click',()=>{
+    if(!cachedDepth)return;
+    canvas.toBlob(blob=>{if(!blob){message('Could not create a PNG.',true);return;}const link=document.createElement('a');const url=URL.createObjectURL(blob);link.href=url;link.download=`agridepth-${palette.value.toLowerCase()}.png`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
+  });
+  updateLegend();updateControls();
+</script>
+</body>
+</html>
