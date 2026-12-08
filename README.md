@@ -34,6 +34,8 @@ Across five agricultural photographs, limiting the longest image dimension to 48
 
 These results are from the **Python/PyTorch pipeline on a Tesla T4**, not the quantized browser application. FPS is estimated from reciprocal mean single-image pipeline latency, not measured live-video throughput. Mean FPS, speedup and correlation are arithmetic averages of the five per-image results.
 
+**Result files:** [Experimental CSV](results/agridepth_results.csv) · [Depth comparison PNG](results/agridepth_comparison.png)
+
 A separate preliminary flower-image experiment reduced the input from 5184 x 3456 to 480 x 320, obtaining 511.03 ms versus 41.53 ms (12.30x speedup) with a Spearman correlation of 0.9828. This result is not part of the five-scene averages.
 
 ## Architecture
@@ -78,13 +80,17 @@ The browser app caches predictions so switching colour maps does not require a n
 
 ## Repository contents
 
-- `agridepth.ipynb` — experimental notebook (downloaded from Kaggle)
-- `app.py` — standalone Gradio implementation
-- `index.html` — static browser implementation used by the live Space
-- `requirements.txt` — Python dependencies
-- `results/agridepth_results.csv` — measured agricultural scene results
-- `results/agridepth_comparison.png` — visual comparison of predictions (publish after image attribution is complete)
-- `image_sources.md` — source and license information for test photographs
+| File | Purpose |
+|---|---|
+| [agridepth-monocular-depth-estimation.ipynb](agridepth-monocular-depth-estimation.ipynb) | Kaggle experimental notebook |
+| [app.py](app.py) | Standalone Python/Gradio implementation |
+| [index.html](index.html) | Static browser implementation used by the live Space |
+| [requirements.txt](requirements.txt) | Python dependencies |
+| [results/agridepth_results.csv](results/agridepth_results.csv) | Measured agricultural scene results |
+| [results/agridepth_comparison.png](results/agridepth_comparison.png) | Visual comparison of original and optimized predictions |
+| [image_sources.md](image_sources.md) | Test photograph attribution (source and license details pending) |
+| [.gitignore](.gitignore) | Ignored local and generated files |
+| [LICENSE](LICENSE) | Apache License 2.0 for original project code |
 
 ## Run locally
 
@@ -133,5 +139,9 @@ To reproduce the notebook experiment, attach the original five test images to Ka
 - [Transformers.js](https://huggingface.co/docs/transformers.js)
 
 The pretrained models are third-party work. Photograph creators and applicable image licenses must be credited separately in `image_sources.md`; the repository's code license does not relicense those photographs or pretrained weights.
+
+## License
+
+Copyright © 2026 Rosemary Ojoawo. The original AgriDepth code is licensed under the [Apache License 2.0](LICENSE). Third-party model weights, dependencies, source photographs and reproduced image content remain subject to their respective licenses. Photograph attribution is not yet complete; consult [image_sources.md](image_sources.md) before redistributing the image content.
 
 Developed by **Rosemary Ojoawo**.
