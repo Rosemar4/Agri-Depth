@@ -2,6 +2,9 @@
 
 **Efficient monocular depth estimation for agricultural robotics**
 
+<img width="2235" height="2965" alt="agridepth_comparison" src="https://github.com/user-attachments/assets/ad1a2a05-c2a2-41d9-bec4-d8de1eb53be8" />
+
+
 [![Live demo](https://img.shields.io/badge/Live%20demo-Hugging%20Face-FFCC4D)](https://huggingface.co/spaces/Ro5ey/AgriDepth) ![Python](https://img.shields.io/badge/Python-ML%20pipeline-3776AB) ![ONNX](https://img.shields.io/badge/ONNX-Browser%20inference-005CED)
 
 AgriDepth investigates whether reducing camera image resolution can improve the speed of monocular depth estimation while preserving relative depth ordering in agricultural scenes. It uses the pretrained Depth Anything V2 Small model, with a DINOv2 backbone and a DPT depth decoder. No model training or fine-tuning was performed.
