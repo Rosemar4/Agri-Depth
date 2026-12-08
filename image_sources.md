@@ -4,7 +4,8 @@
 
 | Kaggle filename | Scene | Original file-page URL | Creator | License / required attribution |
 |---|---|---|---|---|
-| 1.jpg | Crop rows | To verify | To verify | To verify |
+| 1.jpg | Crop rows |  <img width="960" height="624" alt="1" src="https://github.com/user-attachments/assets/2595d564-ff30-4623-924f-a8d054838f5c" />
+ | To verify | To verify |
 | 2.jpg | Tractor | To verify | To verify | To verify |
 | 3.jpg | Greenhouse | To verify | To verify | To verify |
 | 4.jpg | Livestock field | To verify | To verify | To verify |
